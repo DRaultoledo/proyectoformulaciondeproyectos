@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tablero de Análisis Educativo — UCENM 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #09090f;
+  --bg2:      #111118;
+  --bg3:      #16161f;
+  --border:   rgba(255,255,255,0.07);
+  --border2:  rgba(255,255,255,0.13);
+  --cyan:     #00e5c3;
+  --cyan2:    #00b89c;
+  --purple:   #7c6cff;
+  --amber:    #f5a623;
+  --red:      #ff4f6d;
+  --green:    #22d37a;
+  --text:     #e8e8f0;
+  --muted:    #7a7a9a;
+  --faint:    #3a3a55;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 16px;
+  line-height: 1.7;
+  overflow-x: hidden;
+}
+
+/* ── GRID NOISE OVERLAY ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+  opacity: .4;
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--faint); border-radius: 2px; }
+
+/* ── TYPOGRAPHY ── */
+h1,h2,h3,h4 { font-family: 'Syne', sans-serif; line-height: 1.15; }
+code, .mono { font-family: 'DM Mono', monospace; }
+
+/* ── NAV ── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 2.5rem;
+  height: 64px;
+  background: rgba(9,9,15,0.85);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+}
+.nav-logo {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 1.05rem;
+  letter-spacing: -0.02em;
+  display: flex; align-items: center; gap: .6rem;
+  text-decoration: none; color: var(--text);
+}
+.nav-logo span { color: var(--cyan); }
+.nav-links { display: flex; gap: 2rem; list-style: none; }
+.nav-links a {
+  text-decoration: none; color: var(--muted);
+  font-size: .875rem; font-weight: 500; letter-spacing: .01em;
+  transition: color .2s;
+}
+.nav-links a:hover { color: var(--cyan); }
+
+/* ── HERO ── */
+.hero {
+  position: relative; min-height: 100vh;
+  display: flex; flex-direction: column;
+  justify-content: center; padding: 0 2.5rem;
+  padding-top: 64px;
+  overflow: hidden;
+}
+.hero-glow {
+  position: absolute; top: -200px; left: -200px;
+  width: 700px; height: 700px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(0,229,195,.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+.hero-glow2 {
+  position: absolute; bottom: -100px; right: -100px;
+  width: 500px; height: 500px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(124,108,255,.07) 0%, transparent 70%);
+  pointer-events: none;
+}
+.hero-grid-lines {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 60px 60px;
+  mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%);
+  pointer-events: none;
+}
+.hero-content { position: relative; z-index: 1; max-width: 900px; }
+.hero-badge {
+  display: inline-flex; align-items: center; gap: .5rem;
+  background: rgba(0,229,195,.08); border: 1px solid rgba(0,229,195,.2);
+  color: var(--cyan); padding: .35rem .9rem; border-radius: 100px;
+  font-size: .8rem; font-weight: 500; letter-spacing: .05em; text-transform: uppercase;
+  margin-bottom: 1.5rem;
+  animation: fadeUp .6s ease both;
+}
+.hero-badge::before {
+  content: ''; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--cyan); animation: pulse 2s infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+@keyframes fadeUp {
+  from { opacity:0; transform: translateY(20px); }
+  to   { opacity:1; transform: translateY(0); }
+}
+.hero h1 {
+  font-size: clamp(2.8rem, 6vw, 5rem);
+  font-weight: 800; letter-spacing: -.04em;
+  line-height: 1.05;
+  animation: fadeUp .6s .1s ease both;
+}
+.hero h1 .accent { color: var(--cyan); }
+.hero h1 .accent2 { color: var(--purple); }
+.hero-sub {
+  margin-top: 1.25rem;
+  font-size: 1.15rem; color: var(--muted); max-width: 560px;
+  animation: fadeUp .6s .2s ease both;
+}
+.hero-meta {
+  display: flex; flex-wrap: wrap; gap: 1.5rem;
+  margin-top: 2rem;
+  animation: fadeUp .6s .3s ease both;
+}
+.hero-meta-item {
+  display: flex; align-items: center; gap: .5rem;
+  font-size: .875rem; color: var(--muted);
+}
+.hero-meta-item .dot { color: var(--cyan); }
+.hero-cta {
+  display: flex; flex-wrap: wrap; gap: 1rem;
+  margin-top: 2.5rem;
+  animation: fadeUp .6s .4s ease both;
+}
+.btn-primary {
+  display: inline-flex; align-items: center; gap: .5rem;
+  background: var(--cyan); color: #000;
+  padding: .75rem 1.75rem; border-radius: 8px;
+  font-weight: 700; font-size: .95rem; text-decoration: none;
+  transition: transform .15s, box-shadow .2s;
+  box-shadow: 0 0 24px rgba(0,229,195,.25);
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 36px rgba(0,229,195,.4); }
+.btn-ghost {
+  display: inline-flex; align-items: center; gap: .5rem;
+  border: 1px solid var(--border2); color: var(--text);
+  padding: .75rem 1.75rem; border-radius: 8px;
+  font-weight: 500; font-size: .95rem; text-decoration: none;
+  transition: border-color .2s, background .2s;
+}
+.btn-ghost:hover { border-color: var(--cyan); background: rgba(0,229,195,.05); }
+
+/* ── STATS ROW ── */
+.stats-row {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 1px; background: var(--border);
+  border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+}
+.stat-card {
+  background: var(--bg); padding: 2rem 2.5rem;
+  opacity: 0; animation: fadeUp .5s ease forwards;
+}
+.stat-card:nth-child(1){animation-delay:.1s}
+.stat-card:nth-child(2){animation-delay:.2s}
+.stat-card:nth-child(3){animation-delay:.3s}
+.stat-card:nth-child(4){animation-delay:.4s}
+.stat-value {
+  font-family: 'Syne', sans-serif;
+  font-size: 2.2rem; font-weight: 800;
+  letter-spacing: -.03em; color: var(--cyan);
+}
+.stat-label { font-size: .8rem; color: var(--muted); margin-top: .25rem; text-transform: uppercase; letter-spacing: .08em; }
+
+/* ── SECTION ── */
+section { position: relative; z-index: 1; }
+.section-inner { max-width: 1100px; margin: 0 auto; padding: 5rem 2.5rem; }
+.section-tag {
+  display: inline-block; font-family: 'DM Mono', monospace;
+  font-size: .75rem; color: var(--cyan); letter-spacing: .1em;
+  text-transform: uppercase; margin-bottom: .75rem;
+}
+.section-title {
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+  font-weight: 800; letter-spacing: -.03em;
+  margin-bottom: 1rem;
+}
+.section-sub { color: var(--muted); max-width: 540px; font-size: 1rem; margin-bottom: 3rem; }
+
+/* ── PHASES ── */
+.phases-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1px; background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: 16px; overflow: hidden;
+}
+.phase-card {
+  background: var(--bg2); padding: 2rem;
+  transition: background .2s;
+  cursor: default;
+}
+.phase-card:hover { background: var(--bg3); }
+.phase-num {
+  font-family: 'DM Mono', monospace; font-size: .75rem;
+  color: var(--cyan); letter-spacing: .1em; margin-bottom: .75rem;
+}
+.phase-card h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: .5rem; }
+.phase-card p { font-size: .875rem; color: var(--muted); line-height: 1.6; }
+.phase-tag {
+  display: inline-block; margin-top: 1rem;
+  padding: .25rem .7rem; border-radius: 100px;
+  font-size: .72rem; font-weight: 600; letter-spacing: .05em;
+}
+.tag-done { background: rgba(34,211,122,.1); color: var(--green); }
+.tag-tech { background: rgba(124,108,255,.1); color: var(--purple); }
+
+/* ── ABOUT / INTRO ── */
+.about-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: start;
+}
+.about-text p { color: var(--muted); margin-bottom: 1rem; }
+.about-text p strong { color: var(--text); }
+.highlight-box {
+  background: linear-gradient(135deg, rgba(0,229,195,.06) 0%, rgba(124,108,255,.06) 100%);
+  border: 1px solid rgba(0,229,195,.15);
+  border-radius: 12px; padding: 1.5rem 2rem; margin-top: 1.5rem;
+}
+.highlight-box .hl-label { font-size: .75rem; color: var(--cyan); letter-spacing: .08em; text-transform: uppercase; margin-bottom: .5rem; }
+.highlight-box p { color: var(--text); font-size: .95rem; margin: 0; }
+
+/* ── TEAM CARDS ── */
+.team-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5rem; }
+.team-card {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 14px; padding: 1.75rem;
+  transition: border-color .2s, transform .2s;
+}
+.team-card:hover { border-color: var(--cyan); transform: translateY(-3px); }
+.team-avatar {
+  width: 52px; height: 52px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.1rem;
+  margin-bottom: 1rem;
+}
+.av1 { background: rgba(0,229,195,.15); color: var(--cyan); }
+.av2 { background: rgba(124,108,255,.15); color: var(--purple); }
+.av3 { background: rgba(245,166,35,.15); color: var(--amber); }
+.team-card h4 { font-size: 1rem; font-weight: 700; margin-bottom: .25rem; }
+.team-card .team-role { font-size: .8rem; color: var(--cyan); margin-bottom: .75rem; }
+.team-card .team-tasks { font-size: .8rem; color: var(--muted); line-height: 1.6; }
+.team-account { font-family: 'DM Mono', monospace; font-size: .72rem; color: white; margin-top: .90rem; }
+
+/* ── BUDGET ── */
+.budget-split { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: start; }
+.cost-list { list-style: none; }
+.cost-list li {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: .75rem 0; border-bottom: 1px solid var(--border);
+  font-size: .9rem;
+}
+.cost-list li:last-child { border-bottom: none; }
+.cost-list .cost-label { color: var(--muted); }
+.cost-list .cost-val { font-family: 'DM Mono', monospace; color: var(--text); }
+.cost-total-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 1.25rem 1.5rem;
+  background: linear-gradient(135deg, rgba(0,229,195,.08), rgba(124,108,255,.06));
+  border: 1px solid rgba(0,229,195,.2); border-radius: 10px;
+  margin-top: 1rem;
+}
+.cost-total-row .tl { font-weight: 700; font-size: 1rem; }
+.cost-total-row .tv { font-family: 'DM Mono', monospace; font-size: 1.3rem; font-weight: 700; color: var(--cyan); }
+
+/* ── VPN/TIR INDICATORS ── */
+.vpn-cards { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.25rem; }
+.vpn-card {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 14px; padding: 1.5rem;
+}
+.vpn-card .vc-label { font-size: .75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin-bottom: .5rem; }
+.vpn-card .vc-value { font-family: 'Syne', sans-serif; font-size: 1.6rem; font-weight: 800; }
+.vpn-card .vc-sub { font-size: .78rem; color: var(--muted); margin-top: .25rem; }
+.vc-green { color: var(--green); }
+.vc-cyan  { color: var(--cyan); }
+.vc-amber { color: var(--amber); }
+.vpn-chart { margin-top: 2.5rem; }
+.chart-row {
+  display: flex; align-items: center; gap: 1rem;
+  margin-bottom: .7rem; font-size: .82rem;
+}
+.chart-label { width: 48px; color: var(--muted); font-family: 'DM Mono', monospace; text-align: right; flex-shrink: 0; }
+.chart-bar-wrap { flex: 1; height: 24px; background: var(--bg3); border-radius: 4px; overflow: hidden; }
+.chart-bar {
+  height: 100%; border-radius: 4px;
+  background: linear-gradient(90deg, var(--cyan2), var(--cyan));
+  transition: width 1s ease;
+  display: flex; align-items: center; padding-left: .5rem;
+  font-family: 'DM Mono', monospace; font-size: .72rem; color: #000; font-weight: 500;
+}
+.chart-bar.neg { background: linear-gradient(90deg, #8b0000, var(--red)); color: white; }
+
+/* ── KPI GRID ── */
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.25rem; }
+.kpi-card {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 14px; padding: 1.75rem;
+  transition: border-color .2s;
+}
+.kpi-card:hover { border-color: var(--purple); }
+.kpi-id {
+  font-family: 'DM Mono', monospace; font-size: .72rem;
+  color: var(--purple); letter-spacing: .1em; margin-bottom: .5rem;
+}
+.kpi-card h4 { font-size: 1rem; font-weight: 700; margin-bottom: .75rem; }
+.kpi-row { display: flex; justify-content: space-between; font-size: .8rem; padding: .35rem 0; border-bottom: 1px solid var(--border); }
+.kpi-row:last-child { border-bottom: none; }
+.kpi-row .kr-label { color: var(--muted); }
+.kpi-row .kr-val { color: var(--text); font-weight: 500; text-align: right; max-width: 55%; }
+.kpi-meta { font-size: .72rem; margin-top: .75rem; color: var(--cyan); }
+
+/* ── RISKS ── */
+.risk-table { width: 100%; border-collapse: separate; border-spacing: 0; }
+.risk-table thead th {
+  text-align: left; font-size: .72rem; text-transform: uppercase;
+  letter-spacing: .08em; color: var(--muted); padding: .75rem 1rem;
+  border-bottom: 1px solid var(--border);
+}
+.risk-table tbody tr { transition: background .15s; }
+.risk-table tbody tr:hover { background: var(--bg3); }
+.risk-table td {
+  padding: 1rem; font-size: .85rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+.risk-table tbody tr:last-child td { border-bottom: none; }
+.risk-id { font-family: 'DM Mono', monospace; color: var(--cyan); font-size: .8rem; }
+.risk-badge {
+  display: inline-block; padding: .2rem .65rem; border-radius: 100px;
+  font-size: .72rem; font-weight: 700; letter-spacing: .04em;
+}
+.rb-alto  { background: rgba(255,79,109,.12); color: var(--red); }
+.rb-medio { background: rgba(245,166,35,.12); color: var(--amber); }
+.rb-bajo  { background: rgba(34,211,122,.12); color: var(--green); }
+.risk-score { font-family: 'DM Mono', monospace; font-weight: 700; text-align: center; }
+.rs-alto  { color: var(--red); }
+.rs-medio { color: var(--amber); }
+.rs-bajo  { color: var(--green); }
+
+/* ── QUALITY ── */
+.quality-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+.q-card {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 12px; padding: 1.5rem;
+}
+.q-card-header {
+  display: flex; align-items: center; gap: .75rem;
+  margin-bottom: 1.25rem;
+}
+.q-icon {
+  width: 36px; height: 36px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1rem;
+}
+.q-icon.qa { background: rgba(0,229,195,.1); }
+.q-icon.qc { background: rgba(255,79,109,.1); }
+.q-card-header h4 { font-size: .95rem; font-weight: 700; }
+.q-list { list-style: none; }
+.q-list li {
+  display: flex; align-items: flex-start; gap: .6rem;
+  padding: .6rem 0; border-bottom: 1px solid var(--border);
+  font-size: .82rem; color: var(--muted);
+}
+.q-list li:last-child { border-bottom: none; }
+.q-list li::before {
+  content: '→'; color: var(--cyan); flex-shrink: 0;
+  margin-top: .05rem; font-size: .75rem;
+}
+
+/* ── CONCLUSIONS ── */
+.conclusions-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 1.25rem; }
+.conc-card {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 12px; padding: 1.5rem;
+}
+.conc-card h4 { font-size: .9rem; font-weight: 700; color: var(--cyan); margin-bottom: .6rem; }
+.conc-card p { font-size: .875rem; color: var(--muted); }
+
+/* ── FOOTER ── */
+footer {
+  border-top: 1px solid var(--border);
+  padding: 2.5rem;
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+  gap: 1rem;
+  font-size: .8rem; color: var(--muted);
+}
+footer .f-brand { font-family: 'Syne', sans-serif; font-weight: 700; color: var(--text); }
+footer .f-brand span { color: var(--cyan); }
+
+/* ── DIVIDER ── */
+.divider { height: 1px; background: var(--border); }
+
+/* ── SCROLL ANIMATIONS ── */
+.reveal {
+  opacity: 0; transform: translateY(28px);
+  transition: opacity .6s ease, transform .6s ease;
+}
+.reveal.visible { opacity: 1; transform: none; }
+
+/* ── GANTT TABLE ── */
+.gantt-wrap { overflow-x: auto; margin-top: 1.5rem; }
+.gantt-table { width: 100%; border-collapse: collapse; font-size: .78rem; min-width: 700px; }
+.gantt-table th, .gantt-table td {
+  padding: .6rem .9rem; border: 1px solid var(--border); text-align: center;
+}
+.gantt-table th { background: var(--bg3); color: var(--muted); font-weight: 600; letter-spacing: .05em; font-size: .7rem; text-transform: uppercase; }
+.gantt-table td.act-label { text-align: left; color: var(--text); }
+.gantt-table td.phase-header { text-align: left; color: var(--cyan); font-weight: 700; background: rgba(0,229,195,.04); }
+.gantt-cell { background: rgba(0,229,195,.18); border-radius: 3px; }
+.gantt-empty { color: var(--faint); }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 768px) {
+  .stats-row { grid-template-columns: 1fr 1fr; }
+  .about-grid, .budget-split, .quality-cols, .conclusions-grid { grid-template-columns: 1fr; gap: 2rem; }
+  .team-grid { grid-template-columns: 1fr; }
+  .vpn-cards { grid-template-columns: 1fr; }
+  nav .nav-links { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#">
+    <span>◈</span> DataEdu <span>HN</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#proyecto">Proyecto</a></li>
+    <li><a href="#fases">Fases</a></li>
+    <li><a href="#finanzas">Finanzas</a></li>
+    <li><a href="#kpis">KPIs</a></li>
+    <li><a href="#riesgos">Riesgos</a></li>
+    <li><a href="#equipo">Equipo</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-glow2"></div>
+  <div class="hero-grid-lines"></div>
+  <div class="hero-content">
+    <div class="hero-badge">Proyecto de Clase · UCENM 2026</div>
+    <h1>Tablero de<br><span class="accent">Análisis</span><br><span class="accent2">Educativo</span></h1>
+    <p class="hero-sub">Sistema de visualización de datos para reducir la deserción escolar en institutos educativos de Honduras, usando Power BI y metodología PMBOK.</p>
+    <div class="hero-meta">
+      <span class="hero-meta-item"><span class="dot">▸</span> Formulación de Proyectos Tecnológicos I</span>
+      <span class="hero-meta-item"><span class="dot">▸</span> Catedrático: Herbert E. Webster Q.</span>
+      <span class="hero-meta-item"><span class="dot">▸</span> 8 Mar – 19 Abr 2026</span>
+    </div>
+    <div class="hero-cta">
+      <a class="btn-primary" href="#proyecto">Ver proyecto ↓</a>
+      <a class="btn-ghost" href="#equipo">Conocer el equipo</a>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-row">
+  <div class="stat-card">
+    <div class="stat-value">L. 6,530</div>
+    <div class="stat-label">Costo Total del Proyecto</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">L. 28,906</div>
+    <div class="stat-label">Valor Presente Neto</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">70%</div>
+    <div class="stat-label">Reducción en Reportes</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">3 meses</div>
+    <div class="stat-label">Período de Recuperación</div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- PROYECTO / ABOUT -->
+<section id="proyecto">
+  <div class="section-inner">
+    <div class="about-grid reveal">
+      <div class="about-text">
+        <span class="section-tag">// 01 — Introducción</span>
+        <h2 class="section-title">¿Qué problema resolvemos?</h2>
+        <p>Las instituciones educativas en Honduras gestionan grandes volúmenes de datos académicos —notas, asistencia, índices de deserción— de manera <strong>fragmentada y manual</strong>, sin integración entre sistemas.</p>
+        <p>Esto dificulta la toma de decisiones oportuna y <strong>retrasa la identificación de estudiantes en riesgo académico</strong>, contribuyendo a la deserción escolar.</p>
+        <p>Nuestro tablero centraliza esta información en una plataforma visual e interactiva en <strong>Power BI</strong>, permitiendo monitorear el rendimiento en tiempo real con base en datos confiables.</p>
+        <div class="highlight-box">
+          <div class="hl-label">Propuesta de valor</div>
+          <p>Reducir en un 70% el tiempo de generación de reportes académicos e identificar tempranamente a estudiantes con riesgo de abandono escolar.</p>
+        </div>
+      </div>
+      <div>
+        <span class="section-tag">// Alcance</span>
+        <h3 style="font-size:1.2rem;font-weight:700;margin-bottom:1.25rem;">Dentro del proyecto</h3>
+        <ul class="q-list" style="margin-bottom:2rem;">
+          <li>Base de datos educativa en Excel / Google Sheets</li>
+          <li>Tablero Power BI — módulo Calificaciones</li>
+          <li>Tablero Power BI — módulo Asistencia</li>
+          <li>Tablero Power BI — módulo Deserción Escolar</li>
+          <li>Filtros dinámicos por período, grado y sección</li>
+          <li>Documentación técnica completa (EDT, Gantt, PMBOK)</li>
+          <li>Presentación final ante la clase</li>
+        </ul>
+        <h3 style="font-size:1.2rem;font-weight:700;margin-bottom:1.25rem;color:var(--muted);">Fuera del alcance</h3>
+        <ul style="list-style:none;">
+          <li style="font-size:.85rem;color:var(--faint);padding:.3rem 0;">✕ &nbsp;App web o móvil independiente</li>
+          <li style="font-size:.85rem;color:var(--faint);padding:.3rem 0;">✕ &nbsp;Integración con SIE u otras plataformas</li>
+          <li style="font-size:.85rem;color:var(--faint);padding:.3rem 0;">✕ &nbsp;Autenticación de usuarios</li>
+          <li style="font-size:.85rem;color:var(--faint);padding:.3rem 0;">✕ &nbsp;Mantenimiento post-entrega</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- FASES / EDT -->
+<section id="fases">
+  <div class="section-inner">
+    <span class="section-tag">// 02 — Planificación</span>
+    <h2 class="section-title reveal">Fases del Proyecto (EDT)</h2>
+    <p class="section-sub reveal">Estructura de Desglose del Trabajo siguiendo las buenas prácticas del PMBOK. 5 fases, 6 semanas.</p>
+    <div class="phases-grid reveal">
+      <div class="phase-card">
+        <div class="phase-num">FASE 01 · S1-S2</div>
+        <h3>Definición y Planificación</h3>
+        <p>Levantamiento de requisitos, definición de alcance y elaboración de EDT + cronograma Gantt.</p>
+        <div style="margin-top:.75rem;">
+          <div style="font-size:.78rem;color:var(--muted);">Daniel Toledo · Maryuri Gómez · Katya Sánchez</div>
+        </div>
+        <span class="phase-tag tag-done">✓ Completada</span>
+      </div>
+      <div class="phase-card">
+        <div class="phase-num">FASE 02 · S2-S3</div>
+        <h3>Diseño del Tablero</h3>
+        <p>Estructura de datos en Excel/Sheets, definición de KPIs educativos y prototipo de visualización en Power BI.</p>
+        <div style="margin-top:.75rem;">
+          <div style="font-size:.78rem;color:var(--muted);">Daniel Toledo · Maryuri Gómez · Katya Sánchez</div>
+        </div>
+        <span class="phase-tag tag-done">✓ Completada</span>
+      </div>
+      <div class="phase-card">
+        <div class="phase-num">FASE 03 · S3-S5</div>
+        <h3>Desarrollo</h3>
+        <p>Carga y limpieza de datos educativos, creación de dashboards en Power BI e integración de métricas de los 3 módulos.</p>
+        <div style="margin-top:.75rem;">
+          <div style="font-size:.78rem;color:var(--muted);">Daniel Toledo · Maryuri Gómez · Katya Sánchez</div>
+        </div>
+        <span class="phase-tag tag-done">✓ Completada</span>
+      </div>
+      <div class="phase-card">
+        <div class="phase-num">FASE 04 · S5-S6</div>
+        <h3>Pruebas y Validación</h3>
+        <p>Validación de datos con fuentes originales y pruebas funcionales de interactividad del tablero completo.</p>
+        <div style="margin-top:.75rem;">
+          <div style="font-size:.78rem;color:var(--muted);">Daniel Toledo · Maryuri Gómez</div>
+        </div>
+        <span class="phase-tag tag-done">✓ Completada</span>
+      </div>
+      <div class="phase-card">
+        <div class="phase-num">FASE 05 · S6</div>
+        <h3>Documentación y Entrega</h3>
+        <p>Elaboración del informe final del proyecto, preparación y realización de la presentación ante el catedrático.</p>
+        <div style="margin-top:.75rem;">
+          <div style="font-size:.78rem;color:var(--muted);">Todo el equipo · Katya Sánchez (informe)</div>
+        </div>
+        <span class="phase-tag tag-done">✓ Completada</span>
+      </div>
+      <div class="phase-card" style="background:rgba(0,229,195,.03);border-left:2px solid var(--cyan);">
+        <div class="phase-num">HERRAMIENTAS</div>
+        <h3>Stack Tecnológico</h3>
+        <div style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.75rem;">
+          <span class="phase-tag tag-tech">Power BI Desktop</span>
+          <span class="phase-tag tag-tech">Google Sheets</span>
+          <span class="phase-tag tag-tech">Microsoft Excel</span>
+          <span class="phase-tag tag-tech">PMBOK 7ma Ed.</span>
+          <span class="phase-tag tag-tech">ISO/IEC 25010</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- GANTT -->
+    <div style="margin-top:3.5rem;" class="reveal">
+      <span class="section-tag">// Cronograma</span>
+      <h3 style="font-size:1.3rem;font-weight:700;margin-bottom:.5rem;">Gantt — 6 semanas</h3>
+      <p style="font-size:.875rem;color:var(--muted);margin-bottom:1.5rem;">8 de Marzo al 19 de Abril de 2026</p>
+      <div class="gantt-wrap">
+        <table class="gantt-table">
+          <thead>
+            <tr>
+              <th style="text-align:left;width:220px;">Actividad</th>
+              <th>S1<br>08-14 Mar</th>
+              <th>S2<br>15-21 Mar</th>
+              <th>S3<br>22-28 Mar</th>
+              <th>S4<br>29Mar-04Abr</th>
+              <th>S5<br>05-11 Abr</th>
+              <th>S6<br>12-19 Abr</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="phase-header" colspan="7">FASE 1: Definición y Planificación</td></tr>
+            <tr><td class="act-label">1.1 Levantamiento de requisitos</td><td class="gantt-cell">██</td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr><td class="act-label">1.2 Definición de alcance</td><td class="gantt-cell">██</td><td class="gantt-cell">██</td><td></td><td></td><td></td><td></td></tr>
+            <tr><td class="act-label">1.3 EDT y cronograma</td><td></td><td class="gantt-cell">██</td><td></td><td></td><td></td><td></td></tr>
+            <tr><td class="phase-header" colspan="7">FASE 2: Diseño del Tablero</td></tr>
+            <tr><td class="act-label">2.1 Estructura de datos</td><td></td><td class="gantt-cell">██</td><td class="gantt-cell">██</td><td></td><td></td><td></td></tr>
+            <tr><td class="act-label">2.2 Definición de KPIs</td><td></td><td></td><td class="gantt-cell">██</td><td></td><td></td><td></td></tr>
+            <tr><td class="act-label">2.3 Prototipo Power BI</td><td></td><td></td><td class="gantt-cell">██</td><td class="gantt-cell">██</td><td></td><td></td></tr>
+            <tr><td class="phase-header" colspan="7">FASE 3: Desarrollo</td></tr>
+            <tr><td class="act-label">3.1 Carga y limpieza de datos</td><td></td><td></td><td class="gantt-cell">██</td><td class="gantt-cell">██</td><td></td><td></td></tr>
+            <tr><td class="act-label">3.2 Dashboards Power BI</td><td></td><td></td><td></td><td class="gantt-cell">██</td><td class="gantt-cell">██</td><td></td></tr>
+            <tr><td class="act-label">3.3 Integración de métricas</td><td></td><td></td><td></td><td></td><td class="gantt-cell">██</td><td></td></tr>
+            <tr><td class="phase-header" colspan="7">FASE 4: Pruebas y Validación</td></tr>
+            <tr><td class="act-label">4.1 Validación de datos</td><td></td><td></td><td></td><td></td><td class="gantt-cell">██</td><td></td></tr>
+            <tr><td class="act-label">4.2 Pruebas funcionales</td><td></td><td></td><td></td><td></td><td class="gantt-cell">██</td><td class="gantt-cell">██</td></tr>
+            <tr><td class="phase-header" colspan="7">FASE 5: Documentación y Entrega</td></tr>
+            <tr><td class="act-label">5.1 Informe final</td><td></td><td></td><td></td><td></td><td></td><td class="gantt-cell">██</td></tr>
+            <tr><td class="act-label">5.2 Presentación</td><td></td><td></td><td></td><td></td><td></td><td class="gantt-cell">██</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- FINANZAS -->
+<section id="finanzas">
+  <div class="section-inner">
+    <span class="section-tag">// 03 — Evaluación Financiera</span>
+    <h2 class="section-title reveal">Presupuesto & VPN / TIR</h2>
+    <p class="section-sub reveal">Análisis de viabilidad económica basado en el ahorro operativo generado para la institución educativa.</p>
+
+    <div class="vpn-cards reveal">
+      <div class="vpn-card">
+        <div class="vc-label">Valor Presente Neto</div>
+        <div class="vc-value vc-green">L. 28,906</div>
+        <div class="vc-sub">VPN &gt; 0 → Proyecto viable y rentable</div>
+      </div>
+      <div class="vpn-card">
+        <div class="vc-label">Tasa Interna de Retorno</div>
+        <div class="vc-value vc-cyan">&gt; 48% mensual</div>
+        <div class="vc-sub">TIR &gt;&gt; TMAR 1% → Aceptar proyecto</div>
+      </div>
+      <div class="vpn-card">
+        <div class="vc-label">Payback (recuperación)</div>
+        <div class="vc-value vc-amber">Mes 3</div>
+        <div class="vc-sub">Inversión recuperada en 3 meses</div>
+      </div>
+    </div>
+
+    <div class="budget-split" style="margin-top:3rem;">
+      <div class="reveal">
+        <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:1.25rem;">Costos Directos</h3>
+        <ul class="cost-list">
+          <li><span class="cost-label">1.1 Levantamiento de requisitos</span><span class="cost-val">L. 300</span></li>
+          <li><span class="cost-label">1.2 Definición de alcance</span><span class="cost-val">L. 300</span></li>
+          <li><span class="cost-label">1.3 EDT y cronograma</span><span class="cost-val">L. 375</span></li>
+          <li><span class="cost-label">2.1 Diseño estructura de datos</span><span class="cost-val">L. 600</span></li>
+          <li><span class="cost-label">2.2 Definición de KPIs</span><span class="cost-val">L. 450</span></li>
+          <li><span class="cost-label">2.3 Prototipo de visualización</span><span class="cost-val">L. 600</span></li>
+          <li><span class="cost-label">3.1 Carga y limpieza de datos</span><span class="cost-val">L. 750</span></li>
+          <li><span class="cost-label">3.2 Dashboards Power BI</span><span class="cost-val">L. 900</span></li>
+          <li><span class="cost-label">3.3 Integración de métricas</span><span class="cost-val">L. 750</span></li>
+          <li><span class="cost-label">4.0 Pruebas y validación</span><span class="cost-val">L. 675</span></li>
+          <li><span class="cost-label">5.0 Informe y presentación</span><span class="cost-val">L. 600</span></li>
+        </ul>
+        <div class="cost-total-row" style="margin-top:.75rem;">
+          <span class="tl">Subtotal R. Humano (84 hrs)</span>
+          <span class="tv">L. 6,300</span>
+        </div>
+        <h3 style="font-size:1.1rem;font-weight:700;margin:1.5rem 0 1rem;">Costos Indirectos</h3>
+        <ul class="cost-list">
+          <li><span class="cost-label">Internet (6 semanas)</span><span class="cost-val">L. 150</span></li>
+          <li><span class="cost-label">Impresión del informe</span><span class="cost-val">L. 80</span></li>
+          <li><span class="cost-label">Software (Power BI, Sheets, Excel)</span><span class="cost-val">L. 0</span></li>
+        </ul>
+        <div class="cost-total-row">
+          <span class="tl">COSTO TOTAL DEL PROYECTO</span>
+          <span class="tv">L. 6,530</span>
+        </div>
+      </div>
+      <div class="reveal">
+        <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:1.25rem;">Flujo de caja acumulado</h3>
+        <p style="font-size:.8rem;color:var(--muted);margin-bottom:1rem;">Ahorro mensual = L.3,150 · TMAR = 1% mensual</p>
+        <div class="vpn-chart">
+          <div class="chart-row"><span class="chart-label">Mes 0</span><div class="chart-bar-wrap"><div class="chart-bar neg" style="width:100%">-L.6,530</div></div></div>
+          <div class="chart-row"><span class="chart-label">Mes 1</span><div class="chart-bar-wrap"><div class="chart-bar neg" style="width:52%">-L.3,380</div></div></div>
+          <div class="chart-row"><span class="chart-label">Mes 2</span><div class="chart-bar-wrap"><div class="chart-bar neg" style="width:4%"></div></div></div>
+          <div class="chart-row"><span class="chart-label">Mes 3</span><div class="chart-bar-wrap"><div class="chart-bar" style="width:9%">L.2,920</div></div></div>
+          <div class="chart-row"><span class="chart-label">Mes 4</span><div class="chart-bar-wrap"><div class="chart-bar" style="width:19%">L.6,070</div></div></div>
+          <div class="chart-row"><span class="chart-label">Mes 6</span><div class="chart-bar-wrap"><div class="chart-bar" style="width:40%">L.12,370</div></div></div>
+          <div class="chart-row"><span class="chart-label">Mes 9</span><div class="chart-bar-wrap"><div class="chart-bar" style="width:70%">L.21,820</div></div></div>
+          <div class="chart-row"><span class="chart-label">Mes 12</span><div class="chart-bar-wrap"><div class="chart-bar" style="width:100%">L.31,270</div></div></div>
+        </div>
+        <div style="margin-top:1.5rem;padding:1rem;background:rgba(34,211,122,.06);border:1px solid rgba(34,211,122,.15);border-radius:8px;">
+          <div style="font-size:.72rem;color:var(--green);letter-spacing:.08em;text-transform:uppercase;margin-bottom:.35rem;">Decisión financiera</div>
+          <div style="font-size:.9rem;font-weight:600;">PROYECTO APROBADO — Con VPN &gt; 0 y TIR &gt; TMAR, el criterio financiero recomienda ejecutar el proyecto.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- KPIs -->
+<section id="kpis">
+  <div class="section-inner">
+    <span class="section-tag">// 04 — Indicadores de Desempeño</span>
+    <h2 class="section-title reveal">KPIs del Proyecto</h2>
+    <p class="section-sub reveal">5 indicadores clave definidos según PMBOK Cap. 4 (Sec. 4.3) y Cap. 10, cubriendo proceso y resultado.</p>
+    <div class="kpi-grid reveal">
+      <div class="kpi-card">
+        <div class="kpi-id">KPI 01 · PROCESO</div>
+        <h4>Avance del Cronograma (SPI %)</h4>
+        <div class="kpi-row"><span class="kr-label">Fórmula</span><span class="kr-val">(Tareas completadas / Planificadas) × 100</span></div>
+        <div class="kpi-row"><span class="kr-label">Unidad</span><span class="kr-val">Porcentaje (%)</span></div>
+        <div class="kpi-row"><span class="kr-label">Frecuencia</span><span class="kr-val">Semanal — cada viernes</span></div>
+        <div class="kpi-row"><span class="kr-label">Responsable</span><span class="kr-val">Todo el equipo</span></div>
+        <div class="kpi-row"><span class="kr-label">Meta</span><span class="kr-val" style="color:var(--green);">100% al cierre S6</span></div>
+        <div class="kpi-meta">Alerta si &lt; 80% en cualquier semana activa</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-id">KPI 02 · PROCESO</div>
+        <h4>Ejecución del Presupuesto (CPI %)</h4>
+        <div class="kpi-row"><span class="kr-label">Fórmula</span><span class="kr-val">(Horas reales / Horas planificadas) × 100</span></div>
+        <div class="kpi-row"><span class="kr-label">Unidad</span><span class="kr-val">Porcentaje (%)</span></div>
+        <div class="kpi-row"><span class="kr-label">Frecuencia</span><span class="kr-val">Por fase completada</span></div>
+        <div class="kpi-row"><span class="kr-label">Responsable</span><span class="kr-val">Todo el equipo</span></div>
+        <div class="kpi-row"><span class="kr-label">Meta</span><span class="kr-val" style="color:var(--green);">Entre 90% y 110%</span></div>
+        <div class="kpi-meta">Ref: 84 hrs totales · L.6,530</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-id">KPI 03 · RESULTADO</div>
+        <h4>Calidad de Datos Cargados (%)</h4>
+        <div class="kpi-row"><span class="kr-label">Fórmula</span><span class="kr-val">(Registros válidos / Total registros) × 100</span></div>
+        <div class="kpi-row"><span class="kr-label">Unidad</span><span class="kr-val">Porcentaje (%)</span></div>
+        <div class="kpi-row"><span class="kr-label">Frecuencia</span><span class="kr-val">Por carga en Fase 3</span></div>
+        <div class="kpi-row"><span class="kr-label">Responsable</span><span class="kr-val">Daniel Toledo</span></div>
+        <div class="kpi-row"><span class="kr-label">Meta</span><span class="kr-val" style="color:var(--green);">≥ 95% por archivo</span></div>
+        <div class="kpi-meta">Controla Riesgo R3 — datos incompletos</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-id">KPI 04 · RESULTADO</div>
+        <h4>Cobertura Funcional del Tablero (%)</h4>
+        <div class="kpi-row"><span class="kr-label">Fórmula</span><span class="kr-val">(Módulos funcionales / Total módulos) × 100</span></div>
+        <div class="kpi-row"><span class="kr-label">Unidad</span><span class="kr-val">Porcentaje (%)</span></div>
+        <div class="kpi-row"><span class="kr-label">Frecuencia</span><span class="kr-val">Quincenal (S3 y S6)</span></div>
+        <div class="kpi-row"><span class="kr-label">Responsable</span><span class="kr-val">Maryuri Gómez</span></div>
+        <div class="kpi-row"><span class="kr-label">Meta</span><span class="kr-val" style="color:var(--green);">100% — 3 de 3 módulos</span></div>
+        <div class="kpi-meta">Módulos: Calificaciones · Asistencia · Deserción</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-id">KPI 05 · RESULTADO</div>
+        <h4>Satisfacción del Entregable Final</h4>
+        <div class="kpi-row"><span class="kr-label">Fórmula</span><span class="kr-val">Calificación del catedrático (0–100 pts)</span></div>
+        <div class="kpi-row"><span class="kr-label">Unidad</span><span class="kr-val">Puntos (0 – 100)</span></div>
+        <div class="kpi-row"><span class="kr-label">Frecuencia</span><span class="kr-val">Una vez — entrega final S6</span></div>
+        <div class="kpi-row"><span class="kr-label">Responsable</span><span class="kr-val">Todo el equipo</span></div>
+        <div class="kpi-row"><span class="kr-label">Meta</span><span class="kr-val" style="color:var(--green);">≥ 90 puntos</span></div>
+        <div class="kpi-meta">Indicador final predictivo de KPI 1–4</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- RIESGOS -->
+<section id="riesgos">
+  <div class="section-inner">
+    <span class="section-tag">// 05 — Gestión de Riesgos</span>
+    <h2 class="section-title reveal">Matriz de Riesgos</h2>
+    <p class="section-sub reveal">6 riesgos identificados clasificados por probabilidad × impacto, siguiendo el estándar PMBOK.</p>
+    <div style="overflow-x:auto;" class="reveal">
+      <table class="risk-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Tipo</th>
+            <th>Descripción</th>
+            <th style="text-align:center">Prob.</th>
+            <th style="text-align:center">Impacto</th>
+            <th style="text-align:center">P×I</th>
+            <th>Nivel</th>
+            <th>Mitigación</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="risk-id">R1</td>
+            <td style="color:var(--purple);font-size:.8rem;">Técnico</td>
+            <td>Incompatibilidad entre Excel/Sheets y Power BI que impida la carga o visualización correcta.</td>
+            <td class="risk-score rs-alto">4</td>
+            <td class="risk-score rs-alto">4</td>
+            <td class="risk-score rs-alto">16</td>
+            <td><span class="risk-badge rb-alto">ALTO</span></td>
+            <td style="font-size:.8rem;color:var(--muted);">Prueba piloto semana 2 con 50 registros antes de carga masiva.</td>
+          </tr>
+          <tr>
+            <td class="risk-id">R2</td>
+            <td style="color:var(--amber);font-size:.8rem;">Recursos</td>
+            <td>Integrante no puede cumplir tareas por carga académica, enfermedad u obligaciones personales.</td>
+            <td class="risk-score rs-medio">3</td>
+            <td class="risk-score rs-medio">3</td>
+            <td class="risk-score rs-medio">9</td>
+            <td><span class="risk-badge rb-medio">MEDIO</span></td>
+            <td style="font-size:.8rem;color:var(--muted);">Google Drive compartido + responsable sustituto por actividad crítica.</td>
+          </tr>
+          <tr>
+            <td class="risk-id">R3</td>
+            <td style="color:var(--purple);font-size:.8rem;">Técnico</td>
+            <td>Datos educativos incompletos, incorrectos o no representativos afectan la precisión del tablero.</td>
+            <td class="risk-score rs-alto">4</td>
+            <td class="risk-score rs-medio">3</td>
+            <td class="risk-score rs-alto">12</td>
+            <td><span class="risk-badge rb-alto">ALTO</span></td>
+            <td style="font-size:.8rem;color:var(--muted);">Validar estructura de datos antes de Fase 3. Usar datos simulados si es necesario.</td>
+          </tr>
+          <tr>
+            <td class="risk-id">R4</td>
+            <td style="color:var(--cyan);font-size:.8rem;">Externo</td>
+            <td>Cambio en requerimientos del catedrático que obligue a rediseñar el tablero o KPIs.</td>
+            <td class="risk-score rs-medio">3</td>
+            <td class="risk-score rs-bajo">2</td>
+            <td class="risk-score rs-medio">6</td>
+            <td><span class="risk-badge rb-medio">MEDIO</span></td>
+            <td style="font-size:.8rem;color:var(--muted);">Validar alcance con catedrático al cierre de Fase 1 y documentar decisiones.</td>
+          </tr>
+          <tr>
+            <td class="risk-id">R5</td>
+            <td style="color:var(--green);font-size:.8rem;">Financiero</td>
+            <td>Pérdida o daño del equipo de cómputo de algún integrante durante el proyecto.</td>
+            <td class="risk-score rs-bajo">2</td>
+            <td class="risk-score rs-alto">4</td>
+            <td class="risk-score rs-medio">8</td>
+            <td><span class="risk-badge rb-medio">MEDIO</span></td>
+            <td style="font-size:.8rem;color:var(--muted);">Copias de seguridad en Google Drive y GitHub. Trabajo continuable desde otra PC.</td>
+          </tr>
+          <tr>
+            <td class="risk-id">R6</td>
+            <td style="color:var(--muted);font-size:.8rem;">Organizacional</td>
+            <td>Mala comunicación entre integrantes genera trabajo duplicado o inconsistencias en módulos.</td>
+            <td class="risk-score rs-medio">4</td>
+            <td class="risk-score rs-bajo">1</td>
+            <td class="risk-score rs-bajo">4</td>
+            <td><span class="risk-badge rb-bajo">BAJO</span></td>
+            <td style="font-size:.8rem;color:var(--muted);">Reunión semanal 30 min vía WhatsApp + Kanban en Google Sheets.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CALIDAD -->
+<section id="calidad">
+  <div class="section-inner">
+    <span class="section-tag">// 06 — Plan de Calidad</span>
+    <h2 class="section-title reveal">Aseguramiento & Control de Calidad</h2>
+    <p class="section-sub reveal">QA (preventivo) + QC (inspección), basado en PMBOK 7ª Ed. e ISO/IEC 25010.</p>
+    <div class="quality-cols reveal">
+      <div class="q-card">
+        <div class="q-card-header">
+          <div class="q-icon qa">🛡</div>
+          <h4>Aseguramiento de Calidad (QA)</h4>
+        </div>
+        <ul class="q-list">
+          <li><strong style="color:var(--text);">QA-01</strong> &nbsp;Revisión de requisitos funcionales y no funcionales — Fase 1</li>
+          <li><strong style="color:var(--text);">QA-02</strong> &nbsp;Estandarización de estructura de datos (columnas, tipos, rangos) — Fase 2</li>
+          <li><strong style="color:var(--text);">QA-03</strong> &nbsp;Prueba piloto de integración con 50 registros en Power BI — Semana 2</li>
+          <li><strong style="color:var(--text);">QA-04</strong> &nbsp;Reunión semanal de seguimiento 30 min cada viernes — Semanal</li>
+          <li><strong style="color:var(--text);">QA-05</strong> &nbsp;Validación del alcance con el catedrático — Cierre Fase 1</li>
+        </ul>
+      </div>
+      <div class="q-card">
+        <div class="q-card-header">
+          <div class="q-icon qc">🔍</div>
+          <h4>Control de Calidad (QC)</h4>
+        </div>
+        <ul class="q-list">
+          <li><strong style="color:var(--text);">QC-01</strong> &nbsp;Validación de integridad — comparar 20 registros con fuente original — Fase 3-4</li>
+          <li><strong style="color:var(--text);">QC-02</strong> &nbsp;Prueba funcional de 3 módulos (filtros, gráficos, datos) — Fase 4</li>
+          <li><strong style="color:var(--text);">QC-03</strong> &nbsp;Prueba de rendimiento — tiempo de carga ≤ 10 seg — Fase 4</li>
+          <li><strong style="color:var(--text);">QC-04</strong> &nbsp;Revisión ortografía, coherencia y estructura del informe — Fase 5</li>
+          <li><strong style="color:var(--text);">QC-05</strong> &nbsp;Ensayo de presentación 10-15 min con todos los integrantes — Fase 5</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- EQUIPO -->
+<section id="equipo">
+  <div class="section-inner">
+    <span class="section-tag">// 07 — El Equipo</span>
+    <h2 class="section-title reveal">Integrantes del Proyecto</h2>
+    <p class="section-sub reveal">Estudiantes de Formulación y Desarrollo de Proyectos de Tecnología I — UCENM 2026.</p>
+    <div class="team-grid reveal">
+      <div class="team-card">
+        <div class="team-avatar av1">MG</div>
+        <h4>Maryuri Carolina Gómez Lemus</h4>
+        <div class="team-role">Analista de Datos · QC Datos</div>
+        <div class="team-tasks">
+          Diseño de estructura de datos · Definición de KPIs · Creación de dashboards en Power BI · Validación de integridad de datos (QC-01) · Medición KPI 3
+        </div>
+        <div class="team-account">Cuenta: 22428000</div>
+      </div>
+      <div class="team-card">
+        <div class="team-avatar av2">DT</div>
+        <h4>Daniel Raúl Toledo Soto</h4>
+        <div class="team-role">Tester Funcional · QC Tablero</div>
+        <div class="team-tasks">
+          Levantamiento de requisitos · Diseño de estructura de datos · Carga y limpieza de datos · Prueba funcional de módulos (QC-02) · Control de versiones
+        </div>
+        <div class="team-account">Cuenta: 125450151</div>
+      </div>
+      <div class="team-card">
+        <div class="team-avatar av3">KS</div>
+        <h4>Katya Michelle Sánchez Aguilar</h4>
+        <div class="team-role">Coordinadora de Calidad · QA Proceso</div>
+        <div class="team-tasks">
+          Elaboración EDT y cronograma · Prototipo Power BI · Integración de métricas · Coordinación QA · Prueba de rendimiento (QC-03) · Informe final
+        </div>
+        <div class="team-account">Cuenta: 124250025</div>
+      </div>
+    </div>
+    <div style="margin-top:2.5rem;padding:1.25rem 1.75rem;background:var(--bg2);border:1px solid var(--border);border-radius:12px;display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap;" class="reveal">
+      <div>
+        <div style="font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.25rem;">Catedrático</div>
+        <div style="font-weight:700;">Herbert Edson Webster Quintero</div>
+      </div>
+      <div style="width:1px;height:40px;background:var(--border);"></div>
+      <div>
+        <div style="font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.25rem;">Asignatura</div>
+        <div style="font-weight:500;font-size:.9rem;">Formulación y Desarrollo de Proyectos de Tecnología 1</div>
+      </div>
+      <div style="width:1px;height:40px;background:var(--border);"></div>
+      <div>
+        <div style="font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.25rem;">Período</div>
+        <div style="font-weight:500;font-size:.9rem;">8 de Marzo — 19 de Abril, 2026</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CONCLUSIONES -->
+<section>
+  <div class="section-inner">
+    <span class="section-tag">// 08 — Conclusiones</span>
+    <h2 class="section-title reveal">Resultados del Proyecto</h2>
+    <div class="conclusions-grid reveal">
+      <div class="conc-card">
+        <h4>Viabilidad Técnica y Económica</h4>
+        <p>El proyecto es viable con un costo de L.6,530 usando herramientas gratuitas. El VPN de L.28,906 y la recuperación en el mes 3 confirman su rentabilidad para instituciones educativas.</p>
+      </div>
+      <div class="conc-card">
+        <h4>Impacto en la Gestión Educativa</h4>
+        <p>Al centralizar calificaciones, asistencia y deserción en Power BI, directores y docentes pueden actuar de forma oportuna ante situaciones de riesgo académico, reduciendo el abandono escolar.</p>
+      </div>
+      <div class="conc-card">
+        <h4>Planificación con PMBOK</h4>
+        <p>La aplicación de EDT, Gantt, KPIs y gestión de riesgos demostró la importancia de la planificación estructurada para el éxito de proyectos tecnológicos aplicados al ámbito educativo.</p>
+      </div>
+      <div class="conc-card">
+        <h4>Recomendaciones Futuras</h4>
+        <p>Conectar el tablero a APIs en tiempo real, replicarlo en otras instituciones hondureñas y agregar un módulo de predicción de deserción con análisis estadístico o machine learning.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div>
+    <div class="f-brand">DataEdu <span>HN</span></div>
+    <div style="margin-top:.3rem;">Tablero de Análisis de Datos Educativos · UCENM 2026</div>
+  </div>
+  <div style="text-align:right;">
+    <div>Formulación y Desarrollo de Proyectos de Tecnología 1</div>
+    <div style="margin-top:.3rem;color:var(--faint);">Maryuri Gómez · Daniel Toledo · Katya Sánchez</div>
+  </div>
+</footer>
+
+<script>
+// Scroll reveal
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      observer.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// Animate chart bars on scroll
+const chartObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.querySelectorAll('.chart-bar').forEach(bar => {
+        const w = bar.style.width;
+        bar.style.width = '0';
+        setTimeout(() => { bar.style.width = w; }, 100);
+      });
+      chartObserver.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.3 });
+
+document.querySelectorAll('.vpn-chart').forEach(el => chartObserver.observe(el));
+</script>
+</body>
+</html>
